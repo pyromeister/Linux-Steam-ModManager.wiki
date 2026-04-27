@@ -17,7 +17,7 @@ Games on NexusMods with mods available. Profiles not yet created or not yet veri
 
 | Game | Steam App ID | Nexus Domain | Expected Engine | Notes |
 |------|-------------|--------------|----------------|-------|
-| 7 Days to Die | 251570 | `7daystodie` | modfolder | Mods/ drop-in, no engine yet |
+| 7 Days to Die | 251570 | `7daystodie` | modfolder | 🆕 Profile created, not yet verified |
 | Alchemy Factory | 3669570 | `alchemyfactory` | unknown | Unreal Engine, mod structure unknown |
 | Crust, The | 1465470 | `thecrust` | unknown | Unreal Engine, mod structure unknown |
 | Deep Rock Galactic: Survivor | 2321470 | `deeprockgalacticsurvivor` | unknown | Unity, mod structure unknown |
@@ -28,7 +28,7 @@ Games on NexusMods with mods available. Profiles not yet created or not yet veri
 | Path of Exile | 238960 | `pathofexile` | — | No official mod support |
 | Soulmask | 2646460 | `soulmask` | unknown | Unreal Engine, pak-based mods |
 | Soulstone Survivors | 2066020 | `soulstonesurvivors` | unknown | Unity, no BepInEx detected |
-| Stardew Valley | 413150 | `stardewvalley` | smapi | Mods/ drop-in via SMAPI, no engine yet |
+| Stardew Valley | 413150 | `stardewvalley` | modfolder | 🆕 Profile created, not yet verified |
 | Yakuza Kiwami 3 & Dark Ties | 3937550 | `yakuzakiwami3` | unknown | Console port, mod support unclear |
 
 ## Requesting a new game
