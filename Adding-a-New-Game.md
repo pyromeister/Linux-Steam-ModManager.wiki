@@ -1,10 +1,25 @@
 # Adding a New Game
 
-This guide walks through adding mod-management support for a new game.
+There are two ways to add a game: **user profile** (no code, no PR) or **bundled profile** (contribute to the repo).
 
-## 1. Create a game profile JSON
+---
 
-Add `games/<yourgame>.json`. The Steam library root is auto-detected via the `steam_app_id` — you only need to provide the folder name inside `steamapps/common/`:
+## Option A — User profile (no installation change)
+
+Drop a JSON file into `~/.config/linux-mod-manager/games/<slug>.json`.
+LSMM picks it up on next launch. User profiles take precedence over bundled ones.
+
+This is the recommended way to test a new game before opening a PR.
+
+Full field reference: [Game Profile Schema](Game-Profile-Schema)
+
+---
+
+## Option B — Bundled profile (PR to the repo)
+
+### 1. Create a game profile JSON
+
+Add `lsmm/games/<yourgame>.json`. The Steam library root is auto-detected via `steam_app_id` — you only need to provide the folder name inside `steamapps/common/`.
 
 ```json
 {
@@ -13,62 +28,68 @@ Add `games/<yourgame>.json`. The Steam library root is auto-detected via the `st
   "engine": "bethesda",
   "game_exe": "YourGame.exe",
   "install_subdir": "YourGame",
-  "script_extender": {
-    "name": "YGSE",
-    "loader_exe": "ygse_loader.exe",
-    "plugins_dir": "Data/YGSE/Plugins"
-  }
+  "nexus_domain": "yourgame"
 }
 ```
 
-Fields:
-- `steam_app_id` — found on the game's Steam store page URL
-- `install_subdir` — folder name under `steamapps/common/` (LSMM auto-detects which Steam library it lives in)
-- `game_exe` — the game's main executable filename
-- `engine` — which engine class handles this game (see below)
-- `script_extender` — optional; omit entirely if the game has no script extender
+See [Game Profile Schema](Game-Profile-Schema) for all fields including `script_extender`, `modfolder`, `smapi`, etc.
 
-## 2. Pick or create an engine
+### 2. Pick or create an engine
 
-If the game uses the same mod format as an existing engine (e.g. Bethesda `Data/` structure), reuse it by setting `"engine": "bethesda"` in the profile.
+If the game uses the same mod format as an existing engine, reuse it by setting `"engine"` accordingly:
 
-If the game needs custom logic, create `engines/<yourgame>.py`:
+| Engine | Use for |
+|--------|---------|
+| `bethesda` | Games with a `Data/` folder and `Plugins.txt` |
+| `modfolder` | Games with a dedicated `Mods/` folder |
+| `bepinex` | Unity games using BepInEx |
+| `rimworld` | RimWorld (reads `ModsConfig.xml`) |
+
+If no engine fits, create `lsmm/engines/<yourgame>.py`:
 
 ```python
-from engines.base import BaseEngine
+from lsmm.engines.base import BaseEngine
 
 class YourGameEngine(BaseEngine):
-    supports_load_order = False
+    has_load_order = False
 
-    def install(self, archive_path, mod_name):
+    def install(self, archive_path, mod_name=None, **kwargs):
         ...
 
     def uninstall(self, mod_name):
         ...
+
+    def list_mods(self):
+        ...
 ```
 
-## 3. Register the engine
+### 3. Register the engine
 
-In `modlauncher.py` and `src/gui/app.py`, add your engine to `load_engine()`:
+In `lsmm/core/utils.py`, add your engine to `load_engine()`:
 
 ```python
-def load_engine(profile):
-    if profile["engine"] == "yourgame":
-        from engines.yourgame import YourGameEngine
-        return YourGameEngine(profile)
+def load_engine(game: str):
+    profile = load_profile(game)
+    profile["slug"] = game
+    engine_name = profile["engine"]
     ...
+    if engine_name == "yourgame":
+        from lsmm.engines.yourgame import YourGameEngine
+        return YourGameEngine(profile)
+    raise ValueError(f"Engine '{engine_name}' not yet implemented")
 ```
 
-## 4. Test
+### 4. Test
 
 ```bash
-python3 modlauncher.py --game yourgame check
-python3 modlauncher.py --game yourgame install ~/path/to/testmod.zip
-python3 modlauncher.py --game yourgame list
-python3 modlauncher.py --game yourgame uninstall testmod
+lsmm --game yourgame check
+lsmm --game yourgame install ~/path/to/testmod.zip
+lsmm --game yourgame list
+lsmm --game yourgame uninstall testmod
 ```
 
-## Opening a PR
+### Opening a PR
 
-- Open an issue first if it's a new engine (not just a JSON profile)
-- Include the game name, Steam App ID, and a brief description of the mod format
+- Test end-to-end: install, enable/disable, uninstall, and (if applicable) load order
+- Open an issue first if adding a new engine (not just a JSON profile)
+- Include the game name, Steam App ID, and a brief description of how mods are installed
