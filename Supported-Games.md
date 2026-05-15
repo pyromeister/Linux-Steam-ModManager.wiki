@@ -8,6 +8,7 @@ Profiles verified end-to-end (install, enable/disable, uninstall, load order) by
 |------|---------|-------------|--------|-----------------|-------|
 | Craftopia | `craftopia` | 1307550 | BepInEx | — | ✅ Fully tested |
 | Fallout 4 | `fallout4` | 377160 | Bethesda | F4SE | ✅ Fully tested |
+| Fallout: New Vegas | `fallout_nv` | 22380 | Bethesda | NVSE | ✅ Fully tested — requires **GE-Proton** (stock Proton 9 breaks NVSE injection) |
 | Planet Crafter, The | `planet_crafter` | 1284190 | BepInEx | — | ✅ Fully tested |
 | Skyrim Special Edition | `skyrim_se` | 489830 | Bethesda | SKSE | ✅ Fully tested |
 | Starfield | `starfield` | 1716740 | Bethesda | SFSE | ✅ Fully tested |
