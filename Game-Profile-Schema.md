@@ -6,59 +6,69 @@ Game profiles are JSON files that tell LSMM how to manage mods for a specific ga
 
 | Priority | Path |
 |----------|------|
-| 1 — user (takes precedence) | `~/.config/linux-mod-manager/games/<slug>.json` |
-| 2 — bundled | installed alongside the package in `lsmm/games/` |
+| 1 — user override | `~/.config/linux-mod-manager/games/<slug>.json` |
+| 2 — bundled | installed package data under `lsmm/games/` |
 
-Drop a file in the user directory to add a new game or override a bundled profile.
-The `<slug>` becomes the internal identifier used with `--game` (e.g. `oblivion`, `skyrim_se`).
+Drop a file in the user directory to add a new game or override a bundled profile without modifying the installation. The `<slug>` is the filename without `.json` and is used with `--game`.
 
 ## Required fields
 
 | Field | Type | Description |
 |-------|------|-------------|
 | `name` | string | Display name shown in the UI |
-| `steam_app_id` | string | Steam application ID (find at store.steampowered.com) |
+| `steam_app_id` | string | Steam application ID |
 | `engine` | string | Engine plugin — see [Engines](#engines) |
-| `game_exe` | string | Game executable filename (e.g. `Starfield.exe`) |
-| `install_subdir` | string | Subfolder name inside `steamapps/common/` (e.g. `Starfield`) |
+| `game_exe` | string | Game executable filename |
+| `install_subdir` | string | Folder name inside `steamapps/common/` |
 
-## Optional fields
+## Common optional fields
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `nexus_domain` | string | Nexus Mods game domain (e.g. `starfield`) — enables NXM links and update checks |
-| `script_extender` | object | See [Script extender](#script-extender) |
-| `modfolder` | object | Required for `modfolder` engine — see [ModFolder options](#modfolder-options) |
-| `smapi` | object | Optional SMAPI auto-install for Stardew Valley — see [SMAPI options](#smapi-options) |
+| `nexus_domain` | string | Nexus Mods game domain; enables NXM links and update checks |
+| `appdata_name` | string | AppData folder override for Bethesda `Plugins.txt` paths, e.g. `FalloutNV` |
+| `proton` | boolean | Marks a profile as Proton/Windows-oriented for engine-specific behavior |
+| `script_extender` | object/null | Bethesda script extender metadata; see below |
+| `modfolder` | object | Required for `modfolder` engine profiles |
+| `smapi` | object | Optional SMAPI auto-install metadata for Stardew Valley-style profiles |
+| `bepinex` | object | Optional BepInEx install metadata |
 
 ## Engines
 
 | Value | Use for |
 |-------|---------|
-| `bethesda` | Starfield, Skyrim SE, Fallout 4 — manages `Data/` and `Plugins.txt` |
-| `modfolder` | Stardew Valley, 7 Days to Die — copies files into a named `Mods/` folder |
-| `bepinex` | Planet Crafter, Craftopia — Unity + BepInEx DLLs |
-| `rimworld` | RimWorld — reads/writes `ModsConfig.xml` |
+| `bethesda` | Starfield, Skyrim SE, Fallout 4, Fallout: New Vegas — manages `Data/` and `Plugins.txt` |
+| `modfolder` | Stardew Valley, 7 Days to Die — copies files into a dedicated mods folder |
+| `bepinex` | The Planet Crafter, Craftopia — Unity + BepInEx |
+| `rimworld` | RimWorld — manages RimWorld mod folders and `ModsConfig.xml` |
 
 ## Script extender
 
-Only for `bethesda` engine games that have a script extender.
+Only for `bethesda` games that have a script extender.
 
 ```json
 "script_extender": {
   "name": "SFSE",
   "loader_exe": "sfse_loader.exe",
-  "plugins_dir": "Data/SFSE/Plugins"
+  "plugins_dir": "Data/SFSE/Plugins",
+  "asset_prefix": "sfse_",
+  "github_repo": "owner/repo"
 }
 ```
 
+Known fields:
+
 | Field | Description |
 |-------|-------------|
-| `name` | Short name shown in the UI (e.g. `SFSE`, `SKSE`, `F4SE`) |
-| `loader_exe` | Filename of the script extender loader inside the game root |
-| `plugins_dir` | Path relative to game root where SE DLL plugins live |
+| `name` | Short name shown in the UI, e.g. `SFSE`, `SKSE`, `F4SE`, `NVSE` |
+| `loader_exe` | Script extender loader executable inside the game root |
+| `plugins_dir` | Path relative to the game root where SE plugin DLLs live |
+| `github_repo` | GitHub releases repo used by update/install helpers when applicable |
+| `github_tags_repo` | GitHub tags repo used when releases are not available |
+| `asset_prefix` | Release/tag asset prefix used to identify the correct download |
+| `download_page` | Fallback/manual download page shown to the user |
 
-Set `"script_extender": null` (or omit the key) if the game has no script extender.
+Set `"script_extender": null` or omit it if the game has no script extender.
 
 ## ModFolder options
 
@@ -76,7 +86,7 @@ Required when `"engine": "modfolder"`.
 
 ## SMAPI options
 
-Optional. When present, LSMM can auto-install SMAPI via GitHub releases.
+Optional. When present, LSMM can install/update SMAPI from GitHub releases.
 
 ```json
 "smapi": {
@@ -85,11 +95,31 @@ Optional. When present, LSMM can auto-install SMAPI via GitHub releases.
   "github_repo": "Pathoschild/SMAPI",
   "asset_name": "installer.zip",
   "installer_subdir": "internal/linux",
-  "install_dat": "install.dat"
+  "install_dat": "install.dat",
+  "game_deps_file": "Stardew Valley.deps.json",
+  "launch_env_prefix": "SMAPI_USE_CURRENT_SHELL=true"
 }
 ```
 
-## Full examples
+## BepInEx options
+
+Optional metadata used by the BepInEx engine.
+
+```json
+"bepinex": {
+  "plugins_dir": "BepInEx/plugins",
+  "build": "win_x64",
+  "github_repo": "BepInEx/BepInEx"
+}
+```
+
+| Field | Description |
+|-------|-------------|
+| `plugins_dir` | Plugins folder relative to the game root |
+| `build` | BepInEx build flavor, e.g. `win_x64` |
+| `github_repo` | GitHub repo used for BepInEx release lookup when available |
+
+## Examples
 
 ### Bethesda game with script extender
 
@@ -104,21 +134,11 @@ Optional. When present, LSMM can auto-install SMAPI via GitHub releases.
   "script_extender": {
     "name": "SFSE",
     "loader_exe": "sfse_loader.exe",
-    "plugins_dir": "Data/SFSE/Plugins"
+    "plugins_dir": "Data/SFSE/Plugins",
+    "asset_prefix": "sfse_",
+    "github_tags_repo": "ianpatt/sfse",
+    "download_page": "https://www.nexusmods.com/starfield/mods/106"
   }
-}
-```
-
-### Bethesda game without script extender (hypothetical)
-
-```json
-{
-  "name": "Oblivion Remastered",
-  "steam_app_id": "2623190",
-  "engine": "bethesda",
-  "game_exe": "OblivionRemastered.exe",
-  "install_subdir": "Oblivion Remastered",
-  "nexus_domain": "oblivionremastered"
 }
 ```
 
@@ -134,6 +154,25 @@ Optional. When present, LSMM can auto-install SMAPI via GitHub releases.
   "nexus_domain": "7daystodie",
   "modfolder": {
     "mods_dir": "Mods"
+  }
+}
+```
+
+### BepInEx game
+
+```json
+{
+  "name": "The Planet Crafter",
+  "steam_app_id": "1284190",
+  "engine": "bepinex",
+  "game_exe": "Planet Crafter.exe",
+  "install_subdir": "The Planet Crafter",
+  "nexus_domain": "theplanetcrafter",
+  "proton": true,
+  "bepinex": {
+    "plugins_dir": "BepInEx/plugins",
+    "build": "win_x64",
+    "github_repo": "BepInEx/BepInEx"
   }
 }
 ```
