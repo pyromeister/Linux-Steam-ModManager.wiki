@@ -17,7 +17,7 @@ Bethesda games run via Proton, so the game executable is a Windows `.exe` launch
 exec "${@/Starfield.exe/sfse_loader.exe}"
 ```
 
-After running `setup-se`, add the generated script to Steam launch options:
+In the GUI this is the script extender button in the **Engine** tab; it shows the launch option afterwards. Add the generated script to the Steam launch options (*Steam › game › Properties › General › Launch Options*):
 
 ```text
 "/path/to/se_launch.sh" %command%
@@ -48,7 +48,17 @@ Most profiles use the display name as `<AppDataName>`. Profiles can override it 
 
 ## LOOT integration
 
-When LOOT is installed and the selected game is in LSMM's LOOT mapping, LSMM can invoke LOOT to sort load order. Flatpak LOOT (`io.github.loot.loot`) is detected both from host LSMM and Flatpak LSMM contexts.
+When LOOT is installed and the selected game is in LSMM's LOOT mapping, **Sort with LOOT** in the Load Order tab runs LOOT to sort the plugins. Native LOOT and Flatpak LOOT (`io.github.loot.loot`) are detected both from a host install and from the LSMM Flatpak.
+
+When LOOT is missing, the Load Order tab shows **Install LOOT**. What it does depends on your system:
+
+- **Flatpak available** (also when LSMM runs as a Flatpak): after you confirm, LSMM runs `flatpak install flathub io.github.loot.loot` (at most once per run) and enables sorting when it is done.
+- **No Flatpak, but apt, dnf, pacman or zypper**: LSMM shows the commands to install Flatpak, add Flathub and install LOOT, ready to copy.
+- **Neither**: the button reads **Get LOOT** and opens the LOOT website.
+
+## INI settings for loose files
+
+Many mods ship loose files instead of `.ba2`/`.bsa` archives. Bethesda games only load those when the game INI allows it. **Ensure INI Settings** in the Engine tab (CLI: `setup-ini`) adds `bInvalidateOlderFiles=1` and an empty `sResourceDataDirsFinal=` to the `[Archive]` section of the game's `Custom.ini` in the Proton prefix (for example `StarfieldCustom.ini`), and leaves the file alone when the setting is already there.
 
 ## Linux case-sensitivity fix
 

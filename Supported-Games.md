@@ -2,26 +2,31 @@
 
 Bundled profiles live in `lsmm/games/*.json`. User profiles in `~/.config/linux-mod-manager/games/` can add or override profiles locally.
 
-## Tested / bundled profiles
+## Bundled profiles
 
-| Game | Profile | Steam App ID | Engine | Script Extender / Loader | Notes |
-|------|---------|-------------|--------|---------------------------|-------|
-| Starfield | `starfield` | 1716740 | Bethesda | SFSE | Bethesda `Data/`, `Plugins.txt`, script extender helper |
-| Skyrim Special Edition | `skyrim_se` | 489830 | Bethesda | SKSE | Bethesda `Data/`, `Plugins.txt`, script extender helper |
-| Fallout 4 | `fallout4` | 377160 | Bethesda | F4SE | Bethesda `Data/`, `Plugins.txt`, script extender helper |
-| Fallout: New Vegas | `falloutnv` | 22380 | Bethesda | NVSE | Uses `appdata_name: FalloutNV`; GE-Proton may be needed for NVSE injection |
-| The Planet Crafter | `planet_crafter` | 1284190 | BepInEx | — | Proton/Windows BepInEx profile, `BepInEx/plugins` |
-| Craftopia | `craftopia` | 1307550 | BepInEx | — | Proton/Windows BepInEx profile, `BepInEx/plugins` |
-| Stardew Valley | `stardew_valley` | 413150 | ModFolder / SMAPI | SMAPI | Native Linux build; SMAPI auto-install metadata is present |
-| RimWorld | `rimworld` | 294100 | RimWorld | — | Dedicated engine; reads/writes `ModsConfig.xml` |
+| Game | Profile | Steam App ID | Engine | Framework | Notes |
+|------|---------|-------------|--------|-----------|-------|
 | 7 Days to Die | `7days_to_die` | 251570 | ModFolder | — | Native Linux build; installs into `Mods/` |
+| Craftopia | `craftopia` | 1307550 | BepInEx | BepInEx | Proton; `winhttp` DLL override set automatically |
+| Cyberpunk 2077 | `cyberpunk_2077` | 1091500 | RED4 | RED4ext | Proton; ArchiveXL, redscript, CET and REDmod routing, see [Cyberpunk 2077](Cyberpunk-2077) |
+| Fallout 4 | `fallout4` | 377160 | Bethesda | F4SE | `Data/`, `Plugins.txt`, LOOT |
+| Fallout: New Vegas | `falloutnv` | 22380 | Bethesda | NVSE | Tested. Needs **GE-Proton** (stock Proton 9 breaks NVSE injection); `appdata_name: FalloutNV` |
+| inZOI | `inzoi` | 2456740 | ModFolder | — | Proton; mods go to `Documents/inZOI/Mods` in the Proton prefix |
+| RimWorld | `rimworld` | 294100 | RimWorld | HarmonyRimWorld (status) | Native; `ModsConfig.xml` load order, Harmony status in the Engine tab |
+| Skyrim Special Edition | `skyrim_se` | 489830 | Bethesda | SKSE | `Data/`, `Plugins.txt`, LOOT |
+| Starfield | `starfield` | 1716740 | Bethesda | SFSE | `Data/`, `Plugins.txt`, LOOT |
+| Stardew Valley | `stardew_valley` | 413150 | ModFolder | SMAPI | Native Linux build; SMAPI install from GitHub |
+| The Planet Crafter | `planet_crafter` | 1284190 | BepInEx | BepInEx | Proton; `winhttp` DLL override set automatically, see [BepInEx Games](BepInEx-Games) |
 
 ## Engine notes
 
-- **Bethesda** profiles manage files under `Data/`, use Proton AppData paths for `Plugins.txt`, and can set up supported script extenders.
-- **BepInEx** profiles place mods under `BepInEx/plugins` and can use BepInEx release metadata when configured.
-- **ModFolder** profiles install into a configured mods directory such as `Mods/`.
-- **RimWorld** uses its own engine for RimWorld mod folders and `ModsConfig.xml`.
+| Engine | Load order | Enable/disable | What it does |
+|--------|------------|----------------|--------------|
+| `bethesda` | yes (`Plugins.txt`, LOOT) | yes | Manages `Data/` and `Plugins.txt` in the Proton prefix, sets up script extenders and INI settings for loose files. See [Bethesda Engine Internals](Bethesda-Engine-Internals). |
+| `bepinex` | — | yes | Installs BepInEx from GitHub, mods into `BepInEx/plugins`. See [BepInEx Games](BepInEx-Games). |
+| `red4` | — | yes | Stages each mod and deploys it as hard links at the game root; RED4ext and REDmod support. See [Cyberpunk 2077](Cyberpunk-2077). |
+| `modfolder` | — | yes | Installs into a mods folder (`Mods/` or a folder in the Proton *Documents*); SMAPI setup when the profile has `smapi`. |
+| `rimworld` | yes (`ModsConfig.xml`) | yes | One folder per mod under `Mods/<packageId>`; Harmony is always loaded first. |
 
 ## Community-reported / unprofiled candidates
 

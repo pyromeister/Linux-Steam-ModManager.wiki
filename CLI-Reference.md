@@ -12,7 +12,8 @@ python3 modlauncher.py [--game <profile>] <command> [args]
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `--game <profile>` | `starfield` | Game profile slug, e.g. `starfield`, `skyrim_se`, `falloutnv` |
+| `--game <profile>` | `starfield` | Game profile slug, e.g. `starfield`, `skyrim_se`, `cyberpunk_2077` (see `lsmm games`) |
+| `--version` | | Print the LSMM version (with the git commit for checkouts) and exit |
 
 ## Commands
 
@@ -37,13 +38,21 @@ List installed mods and current load order when the engine supports load order.
 lsmm --game starfield list
 ```
 
-### `install <archive> [name]`
-Install a mod from an archive. Optional custom name overrides the archive filename.
+### `install <archive> [name] [--variant FOLDER]`
+Install a mod from a `.zip`, `.7z` or `.rar` archive. Optional custom name overrides the archive filename.
 
 ```bash
 lsmm --game starfield install ~/Downloads/SomeMod.zip
 lsmm --game starfield install ~/Downloads/SomeMod.zip MyModName
 ```
+
+Some archives ship alternative versions in separate folders. The GUI asks which one to install; on the command line LSMM lists the folders and exits, and you pick one with `--variant`:
+
+```bash
+lsmm --game cyberpunk_2077 install ~/Downloads/Mod.zip --variant "Option A"
+```
+
+FOMOD installer pages are a GUI feature.
 
 ### `uninstall <name>`
 Remove a mod and restore any files it overwrote where backups are available.
@@ -84,6 +93,22 @@ Create or update game INI files required for modding, e.g. loose-file loading fo
 lsmm --game starfield setup-ini
 ```
 
+### `qa-report [-o FILE] [--format md|json]`
+Collect the system facts for the release QA checklists: LSMM and OS versions, Steam roots and libraries, the games found and the optional tools. Read-only: nothing is changed. The format follows the file extension unless `--format` is given.
+
+```bash
+lsmm qa-report -o qa-report.md
+lsmm qa-report --format json
+```
+
+### `self-update [--check]`
+Update LSMM itself. For a git checkout, this fast-forwards the current branch, reinstalls the Python dependencies when they changed (inside a venv) and stops with an explanation if you have uncommitted changes or local commits. Flatpak installs say to use `flatpak update`; other installs point to the release page. `--check` only reports whether an update exists.
+
+```bash
+lsmm self-update --check
+lsmm self-update
+```
+
 ## Common examples
 
 ```bash
@@ -91,4 +116,7 @@ lsmm games
 lsmm --game skyrim_se check
 lsmm --game falloutnv list
 lsmm --game stardew_valley install ~/Downloads/SomeStardewMod.zip
+lsmm --game rimworld order
 ```
+
+NXM links, update checks and modpacks are GUI features; see [Nexus Mods and Modpacks](Nexus-Mods-and-Modpacks).

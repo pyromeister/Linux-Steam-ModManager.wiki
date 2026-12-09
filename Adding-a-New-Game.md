@@ -12,7 +12,7 @@ Drop a JSON file into:
 ~/.config/linux-mod-manager/games/<slug>.json
 ```
 
-LSMM picks it up on next launch. User profiles take precedence over bundled profiles and are the recommended way to test a new game before opening a PR.
+LSMM picks it up on next launch. You can also click **Add Game** at the bottom of the games sidebar and pick the file: LSMM copies it there for you. User profiles take precedence over bundled profiles and are the recommended way to test a new game before opening a PR.
 
 Full field reference: [Game Profile Schema](Game-Profile-Schema)
 
@@ -50,6 +50,9 @@ If the game uses the same mod format as an existing engine, reuse it by setting 
 | `modfolder` | Games with a dedicated mods folder such as `Mods/` |
 | `bepinex` | Unity games using BepInEx |
 | `rimworld` | RimWorld, including `ModsConfig.xml` |
+| `red4` | Cyberpunk 2077 (REDengine 4 layout, RED4ext, REDmod) |
+
+Unity games with BepInEx usually only need a profile with `"engine": "bepinex"` and `"proton": true` for the Windows build; LSMM then also sets the `winhttp` DLL override (see [BepInEx Games](BepInEx-Games)). Games that read mods from the Windows *Documents* folder can use `modfolder` with `proton_documents`.
 
 If no engine fits, create `lsmm/engines/<yourgame>.py`:
 
@@ -59,8 +62,11 @@ from lsmm.engines.base import BaseEngine
 class YourGameEngine(BaseEngine):
     has_load_order = False
     has_script_extender = False
+    has_activation_toggle = True    # implement enable_mod / disable_mod
+    supports_staging = True         # install() then also accepts staging=True
 
-    def install(self, archive_path, mod_name=None, **kwargs):
+    def install(self, archive_path, mod_name=None, force=False,
+                nexus_meta=None, fomod_files=None, staging=False):
         ...
 
     def uninstall(self, mod_name):
@@ -69,6 +75,15 @@ class YourGameEngine(BaseEngine):
     def list_mods(self):
         ...
 ```
+
+Optional hooks the GUI uses when an engine provides them:
+
+| Hook | Used for |
+|------|----------|
+| `mod_conflicts()` | Conflict hints and the *Problems* filter. The default reads the manifest. |
+| `wine_dll_overrides = ("dll", ...)` | DLLs that need `n,b` overrides under Proton; LSMM writes them into the Steam launch options. |
+| `dependency_status()` | Rows in the *Libraries* group of the Engine tab (see RimWorld's Harmony status). |
+| `get_load_order()` / `set_load_order()` / `move_mod()` | Load Order tab, with `has_load_order = True`. |
 
 ### 3. Register the engine
 
@@ -82,6 +97,7 @@ _REGISTRY: dict[str, type] = {
     "bepinex": BepInExEngine,
     "modfolder": ModFolderEngine,
     "rimworld": RimWorldEngine,
+    "red4": RED4Engine,
     "yourgame": YourGameEngine,
 }
 ```
@@ -112,6 +128,6 @@ lsmm --game yourgame order
 ### Opening a PR
 
 - Test end-to-end: install, enable/disable, uninstall, and load order if applicable.
-- Add or update tests when the profile/engine touches shared logic.
+- Add or update tests when the profile/engine touches shared logic (`tests/test_engine_*.py` are good examples).
 - Open an issue first if adding a new engine, not just a JSON profile.
 - Include the game name, Steam App ID, Nexus domain if known, and a brief description of how mods are installed.
