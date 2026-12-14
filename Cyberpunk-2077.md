@@ -38,11 +38,15 @@ Archives that contain the same file in several folders (alternative versions) as
 
 Deployed files are **hard links** to the staged files (a copy when the game is on a different drive). Symlinks look like Windows reparse points to programs inside Proton: redscript then fails with “Could not load script sources” and CET reports that every Lua mod “failed to load”.
 
-If you installed mods with LSMM before version 1.0, they may still be symlinks. Click **Disable All** and then **Enable All** once to redeploy them as hard links.
+If you installed mods with LSMM before version 0.5, they may still be symlinks. Click **Disable All** and then **Enable All** once to redeploy them as hard links.
 
 ### Files that were already there
 
 If a mod would overwrite a file that no installed mod owns (for example something you copied in by hand), LSMM asks first, backs the file up, and puts it back when you uninstall the mod.
+
+### CET settings and data of removed mods
+
+While the game runs, Cyber Engine Tweaks writes files into each mod's folder (`db.sqlite3`, a log, settings JSON). When you disable or uninstall a CET mod, LSMM moves these files to `~/.local/share/lsmm/mod-data/cyberpunk_2077/cet/<folder>/` and removes the folder, so CET no longer reports the mod as broken. When the mod is enabled or installed again (also on an update), the files are put back and its settings return. Folders left behind by older LSMM versions (no Lua files, no owning mod) are cleared the same way the next time you disable or uninstall a mod.
 
 ## Troubleshooting
 
